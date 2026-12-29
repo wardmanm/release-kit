@@ -169,10 +169,12 @@ jobs:
             echo "---"
             echo
             echo "**Milestone:** [${MILESTONE}](${MILESTONE_URL})"
-            echo
-            echo "**Closed issues:**"
-            echo
-            jq -r '.[] | "- #\(.number) \(.title)"' "$RUNNER_TEMP/milestone-issues.json"
+            if [ -s "$RUNNER_TEMP/milestone-issues.txt" ]; then
+              echo
+              echo "**Closed issues:**"
+              echo
+              jq -r '.[] | "- #\(.number) \(.title)"' "$RUNNER_TEMP/milestone-issues.json"
+            fi
           } > "$RUNNER_TEMP/notes.md"
 
       - name: Create the GitHub release

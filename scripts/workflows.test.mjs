@@ -43,6 +43,14 @@ test('publishing waits for approval in the release environment, after verify', (
   assert.doesNotMatch(job(SHARED, 'verify'), /environment:/);
 });
 
+test('the closed issues section depends on the filtered issue numbers', () => {
+  const publish = job(SHARED, 'publish');
+  const section = /if \[ -s "\$RUNNER_TEMP\/milestone-issues\.txt" \]; then\n([\s\S]*?)\n +fi\b/.exec(publish);
+  assert.ok(section, 'check the issue list after filtering out pull requests');
+  assert.match(section[1], /echo "\*\*Closed issues:\*\*"/);
+  assert.match(section[1], /jq -r .*milestone-issues\.json"/);
+});
+
 test("every release.mjs call runs from the kit's folder and names the unit", () => {
   const calls = SHARED.match(/node "\$KIT\/scripts\/release\.mjs"[^\n)]*/g) ?? [];
   assert.ok(calls.length >= 9, `found only ${calls.length} calls`);
